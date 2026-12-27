@@ -9,15 +9,18 @@ import threading
 import time
 from pathlib import Path
 
+from .followup import summary
 from .lock import BOT_PORT, SCAN_PORT, acquire
 from .setup_telegram import load_env
 from .skills import current_report
-from .store import APPLIED, Store
+from .store import APPLIED, DECLINED, INTERVIEW, SKIPPED, Store
 from .telegram import TelegramError, buttons, call, format_applications, send
 
 ROOT = Path(__file__).resolve().parent.parent
-PRESS = re.compile(r"(applied|skipped):([\w-]{1,54})")
-COMMANDS = {"scan": "לחפש משרות חדשות עכשיו", "list": "המשרות שהגשתי אליהן", "skills": "אילו כישורים מבקשים"}
+PRESS = re.compile(r"(applied|skipped|interview|declined):([\w-]{1,54})")
+COMMANDS = {"scan": "לחפש משרות חדשות עכשיו", "list": "המשרות שהגשתי אליהן", "week": "סיכום השבוע", "skills": "אילו כישורים מבקשים"}
+ANSWERS = {APPLIED: "סומן: הגשתי ✅", SKIPPED: "סומן: לא הגשתי", INTERVIEW: "יש ראיון! בהצלחה 🎤",
+           DECLINED: "סומן. הבא בתור 💪"}
 HELP = "אני שולח משרות פעם ביום. אפשר גם:\n" + "\n".join(f"/{name} - {text}" for name, text in COMMANDS.items())
 # Stops older listeners, so that installing again also updates.
 STOP_OLD = ("Get-CimInstance Win32_Process -Filter \"Name LIKE 'python%' AND CommandLine LIKE '%jobagent.bot%'"
@@ -36,6 +39,8 @@ def handle(update: dict, store: Store, token: str, chat_id: str) -> None:
 def _command(text: str, store: Store, token: str, chat_id: str) -> None:
     if text == "/list":
         send(format_applications(store.applications()), token, chat_id)
+    elif text == "/week":
+        send(summary(store), token, chat_id)
     elif text == "/skills":
         send("📊 אוסף נתונים, כמה שניות...", token, chat_id)
         send(current_report(), token, chat_id)
@@ -66,7 +71,7 @@ def _scan(token: str, chat_id: str) -> None:
 def _press(query: dict, store: Store, token: str, chat_id: str) -> None:
     match = PRESS.fullmatch(query.get("data", ""))
     saved = bool(match) and store.set_status(match[2], match[1])
-    text = "המשרה לא נמצאה" if not saved else "סומן: הגשתי ✅" if match[1] == APPLIED else "סומן: לא הגשתי"
+    text = ANSWERS[match[1]] if saved else "המשרה לא נמצאה"
     try:
         call(token, "answerCallbackQuery", callback_query_id=query["id"], text=text)
     except TelegramError:

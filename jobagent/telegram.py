@@ -4,7 +4,7 @@ from html import escape
 import requests
 
 from .models import Decision, Job
-from .store import APPLIED, SKIPPED
+from .store import APPLIED, DECLINED, INTERVIEW, SKIPPED
 
 LIMIT = 4000  # Telegram allows 4096 characters per message.
 
@@ -44,18 +44,23 @@ def format_job(job: Job, decision: Decision, cv: str = "") -> str:
 
 
 def buttons(job_id: str, status: str | None = None) -> dict:
-    """Two buttons; the chosen one is marked and either can still be pressed."""
+    """The chosen button is marked. Answers can be recorded once the user has applied."""
     def button(label, value):
         return {"text": f"{label} ✔️" if status == value else label, "callback_data": f"{value}:{job_id}"}
-    return {"inline_keyboard": [[button("✅ הגשתי", APPLIED), button("❌ לא הגשתי", SKIPPED)]]}
+
+    rows = [[button("✅ הגשתי", APPLIED), button("❌ לא הגשתי", SKIPPED)]]
+    if status in (APPLIED, INTERVIEW, DECLINED):
+        rows.append([button("🎤 ראיון", INTERVIEW), button("😕 נדחיתי", DECLINED)])
+    return {"inline_keyboard": rows}
 
 
-def format_applications(items: list[tuple[Job, str]]) -> str:
+def format_applications(items: list[tuple[Job, str, str]]) -> str:
     if not items:
         return "עוד לא סימנת הגשות. לוחצים על ✅ מתחת למשרה."
     text = f"<b>הגשת ל-{len(items)} משרות</b>"
-    for job, date in items:
-        line = f"\n{date} | {link(job)} · {escape(job.company[:200])}"
+    for job, date, status in items:
+        icon = {INTERVIEW: "🎤", DECLINED: "😕"}.get(status, "⏳")
+        line = f"\n{icon} {date} | {link(job)} · {escape(job.company[:200])}"
         if len(text) + len(line) > LIMIT:
             return text + "\n..."
         text += line

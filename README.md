@@ -9,6 +9,7 @@ A personal agent that looks for junior and student jobs in cybersecurity and sof
 - Filters by field, level and location. When a title states no level, it looks for the years of experience in the description.
 - Suggests which resume to send, by the keywords in `config.toml`.
 - Sends each new job once, with buttons to track applications. It never applies on your behalf.
+- Reminds you once, a week after applying, if no answer was recorded.
 
 ```
 Gmail alerts ----+
@@ -53,6 +54,7 @@ In Telegram:
 |---|---|
 | `/scan` | Look for new jobs now |
 | `/list` | Show the jobs you applied to |
+| `/week` | Summary of the last 7 days; also sent once a week |
 | `/skills` | Show how often each skill appears in the job descriptions |
 
 ## Security

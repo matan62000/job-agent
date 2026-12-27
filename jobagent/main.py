@@ -8,12 +8,13 @@ from pathlib import Path
 from .boards import fetch_companies
 from .descriptions import find_description
 from .filters import classify, find_keyword, suggest_cv
+from .followup import follow_up
 from .levels import assess
 from .lock import SCAN_PORT, acquire
 from .linkedin_parser import parse_jobs
 from .models import Decision, Job, Verdict
 from .setup_telegram import load_env
-from .store import Store
+from .store import APPLIED, Store
 from .telegram import buttons, format_job, send
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,6 +120,9 @@ def main() -> None:
             notify(EXPIRED)
 
     count = process(emails, company_jobs, store, config["filters"], notify, deliver)
+    if not (args.dry_run or args.show_rejected):
+        follow_up(store, notify, lambda text, job: send(
+            text, token, chat_id, reply_markup=buttons(job.id, APPLIED)))
     if args.show_rejected:
         for job, reason in store.rejected():
             print(f"🔴 {job.title} | {job.company} | {job.location} -> {reason}")
