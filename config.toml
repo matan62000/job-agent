@@ -1,0 +1,70 @@
+[gmail]
+query = "from:jobalerts-noreply@linkedin.com newer_than:7d"
+
+[filters]
+# Matched against title / location. Edit freely.
+role_keywords = ["cyber", "cybersecurity", "security", "malware", "vulnerability", "threat", "soc", "penetration", "pentest", "red team", "סייבר", "אבטחת מידע"]
+# Software jobs. If the level stays unknown, only titles with a preferred_dev keyword are shown.
+# "assembly" is only in preferred_dev, because alone it usually means factory work.
+dev_keywords = ["python", "c++", "cpp", "low-level", "low level", "reverse engineer", "reverse engineering", "developer", "software engineer", "software engineering", "software development", "programmer",
+                "backend", "back-end", "back end", "full stack", "full-stack", "fullstack",
+                "פייתון", "מפתח", "מתכנת", "תוכנה", "תכנות", "אסמבלי"]
+preferred_dev = ["python", "פייתון", "c++", "cpp", "assembly", "אסמבלי", "low-level", "low level",
+                 "reverse engineer", "reverse engineering"]
+# Most years of experience to accept when the title states no level.
+max_years = 2
+# If a title has none of the student or junior keywords, the description is checked.
+student_keywords = ["student", "intern", "internship", "סטודנט", "מתמחה"]
+junior_keywords = ["junior", "jr", "entry level", "entry-level", "ג'וניור", "ג׳וניור", "ללא ניסיון"]
+part_time_keywords = ["part-time", "part time", "משרה חלקית"]
+reject_keywords = ["senior", "lead", "manager", "principal", "chief", "ciso", "architect", "director", "head of", "mid-level", "בכיר", "ראש צוות"]
+# Accepted towns.
+locations = ["ashkelon", "ashdod", "yavne", "rehovot", "rishon", "holon", "bat yam", "tel aviv", "tel-aviv", "remote",
+             "אשקלון", "אשדוד", "יבנה", "רחובות", "ראשון לציון", "חולון", "בת ים", "תל אביב", "מרחוק"]
+
+[companies]
+# name = "system/board". Systems: greenhouse, lever, ashby. Checked in December 2026.
+"SafeBreach" = "greenhouse/safebreach"
+"Cymulate" = "greenhouse/cymulate"
+"SentinelOne" = "greenhouse/sentinellabs"
+"Wiz" = "greenhouse/wizinc"
+"Orca Security" = "greenhouse/orcasecurity"
+"Axonius" = "greenhouse/axonius"
+"Cato Networks" = "greenhouse/catonetworks"
+"Salt Security" = "greenhouse/saltsecurity"
+"Transmit Security" = "greenhouse/transmitsecurity"
+"Torq" = "greenhouse/torq"
+"Island" = "greenhouse/island"
+"Sweet Security" = "greenhouse/sweetsecurity"
+"Apiiro" = "greenhouse/apiiro"
+"Legit Security" = "greenhouse/legitsecurity"
+"JFrog" = "greenhouse/jfrog"
+"BigID" = "greenhouse/bigid"
+"Riskified" = "greenhouse/riskified"
+"Forter" = "greenhouse/forter"
+"Fireblocks" = "greenhouse/fireblocks"
+"Taboola" = "greenhouse/taboola"
+"Similarweb" = "greenhouse/similarweb"
+"Gong" = "greenhouse/gongio"
+"Datarails" = "greenhouse/datarails"
+"Payoneer" = "greenhouse/payoneer"
+"NICE" = "greenhouse/nice"
+"Via" = "greenhouse/via"
+"Yotpo" = "greenhouse/yotpo"
+"Guardz" = "greenhouse/guardz"
+"Datadog" = "greenhouse/datadog"
+"GitLab" = "greenhouse/gitlab"
+"MongoDB" = "greenhouse/mongodb"
+"Elastic" = "greenhouse/elastic"
+"Okta" = "greenhouse/okta"
+"Zscaler" = "greenhouse/zscaler"
+"DoiT" = "greenhouse/doitintl"
+"Token Security" = "greenhouse/tokensecurity"
+"Descope" = "greenhouse/descope"
+"Tomorrow.io" = "greenhouse/tomorrow"
+"Logz.io" = "lever/logz"
+"Semperis" = "ashby/semperis"
+"Redis" = "ashby/redis"
+"HoneyBook" = "ashby/honeybook"
+"HUMAN Security" = "ashby/human"
+"Irregular" = "ashby/irregular"
