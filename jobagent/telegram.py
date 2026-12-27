@@ -37,9 +37,10 @@ def link(job: Job) -> str:
     return f'<a href="{escape(job.url)}">{escape(job.title[:200])}</a>'
 
 
-def format_job(job: Job, decision: Decision) -> str:
+def format_job(job: Job, decision: Decision, cv: str = "") -> str:
     details = " · ".join(escape(x[:200]) for x in (job.company, job.location) if x)
-    return f"{decision.verdict.value} {link(job)}\n{details}\n<i>{escape(decision.reason[:300])}</i>"
+    return (f"{decision.verdict.value} {link(job)}\n{details}\n<i>{escape(decision.reason[:300])}</i>"
+            + (f"\n📄 קורות חיים: {escape(cv)}" if cv else ""))
 
 
 def buttons(job_id: str, status: str | None = None) -> dict:

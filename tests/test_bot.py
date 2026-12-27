@@ -1,4 +1,7 @@
 import sqlite3
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -77,3 +80,31 @@ def test_old_database_is_upgraded(tmp_path):
 def test_startup_script():
     script = bot.startup_script(Path("root dir"), Path("pythonw.exe"))
     assert 'cd /d "root dir"' in script and 'start "" "pythonw.exe" -m jobagent.bot' in script
+
+
+def test_scan(monkeypatch, calls, store, tmp_path):
+    started = []
+    monkeypatch.setattr(bot, "ROOT", tmp_path)
+    monkeypatch.setattr(bot.subprocess, "run", lambda *a, **_: started.append(a) or type("R", (), {"returncode": 1}))
+    monkeypatch.setattr(bot.threading, "Thread", lambda target, args, daemon: type("T", (), {"start": lambda _: target(*args)})())
+    scan = {"message": {"chat": {"id": 7}, "text": "/scan"}}
+    bot.handle(scan, store, "t", "7")
+    assert len(started) == 1 and "agent.log" in calls[-1][1]["text"]
+
+    lock = bot.acquire(bot.SCAN_PORT)
+    bot.handle(scan, store, "t", "7")
+    lock.close()
+    assert len(started) == 1 and "כבר רצה" in calls[-1][1]["text"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+def test_installing_stops_the_old_listener():
+    old = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "jobagent.bot"])
+    other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        time.sleep(1)
+        bot.stop_old()
+        assert old.wait(10) != 0 and other.poll() is None
+    finally:
+        old.kill()
+        other.kill()

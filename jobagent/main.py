@@ -7,8 +7,9 @@ from pathlib import Path
 
 from .boards import fetch_companies
 from .descriptions import find_description
-from .filters import classify, find_keyword
+from .filters import classify, find_keyword, suggest_cv
 from .levels import assess
+from .lock import SCAN_PORT, acquire
 from .linkedin_parser import parse_jobs
 from .models import Decision, Job, Verdict
 from .setup_telegram import load_env
@@ -80,14 +81,20 @@ def main() -> None:
         return
 
     load_env()
+    config = tomllib.loads((ROOT / "config.toml").read_text(encoding="utf-8"))
+    cvs = config.get("cv", {})
     if args.dry_run or args.show_rejected:
         store, notify = Store(":memory:"), print
 
         def deliver(job, decision):
-            print(f"{decision.verdict.value} {job.title} | {job.company} | {job.location} -> {decision.reason}\n   {job.url}")
+            print(f"{decision.verdict.value} {job.title} | {job.company} | {job.location} -> {decision.reason}"
+                  f" | CV: {suggest_cv(job, cvs) or '-'}\n   {job.url}")
     else:
         if not os.environ.get("TELEGRAM_CHAT_ID"):
             raise SystemExit("Telegram is not set up. Run: python -m jobagent.setup_telegram")
+        lock = acquire(SCAN_PORT)  # Two scans at once would send every job twice.
+        if lock is None:
+            raise SystemExit("Another scan is already running.")
         store = Store(ROOT / "jobs.db")
         token, chat_id = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
 
@@ -96,10 +103,9 @@ def main() -> None:
 
         def deliver(job, decision):
             time.sleep(1.1)  # Telegram allows about one message per second in a chat.
-            send(format_job(job, decision), token, chat_id,
+            send(format_job(job, decision, suggest_cv(job, cvs)), token, chat_id,
                  reply_markup=buttons(job.id), disable_notification=True)
 
-    config = tomllib.loads((ROOT / "config.toml").read_text(encoding="utf-8"))
     company_jobs, failed = [], []
     if args.html:
         emails = [args.html.read_text(encoding="utf-8")]

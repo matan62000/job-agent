@@ -22,6 +22,16 @@ def find_keyword(text: str, keywords: list[str]) -> str | None:
     return None
 
 
+def suggest_cv(job: Job, cvs: dict[str, list[str]]) -> str:
+    """Name the resume with the most keywords in the title, then in the description."""
+    def score(name):
+        return [sum(find_keyword(text, [word]) is not None for word in cvs[name])
+                for text in (job.title, job.description)]
+
+    best = max(cvs, key=score, default="")
+    return best if best and any(score(best)) else ""
+
+
 def place_of(location: str) -> str:
     """Keep the city and any "(Remote)" note.
 

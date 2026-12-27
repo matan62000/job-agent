@@ -3,19 +3,25 @@ import argparse
 import logging
 import os
 import re
-import socket
+import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
+from .lock import BOT_PORT, SCAN_PORT, acquire
 from .setup_telegram import load_env
+from .skills import current_report
 from .store import APPLIED, Store
 from .telegram import TelegramError, buttons, call, format_applications, send
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCK_PORT = 47811
 PRESS = re.compile(r"(applied|skipped):([\w-]{1,54})")
-HELP = "אני שולח משרות פעם ביום.\n/list מציג את המשרות שהגשת אליהן."
+COMMANDS = {"scan": "לחפש משרות חדשות עכשיו", "list": "המשרות שהגשתי אליהן", "skills": "אילו כישורים מבקשים"}
+HELP = "אני שולח משרות פעם ביום. אפשר גם:\n" + "\n".join(f"/{name} - {text}" for name, text in COMMANDS.items())
+# Stops older listeners, so that installing again also updates.
+STOP_OLD = ("Get-CimInstance Win32_Process -Filter \"Name LIKE 'python%' AND CommandLine LIKE '%jobagent.bot%'"
+            " AND NOT CommandLine LIKE '%--install%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
 
 
 def handle(update: dict, store: Store, token: str, chat_id: str) -> None:
@@ -24,8 +30,37 @@ def handle(update: dict, store: Store, token: str, chat_id: str) -> None:
             _press(query, store, token, chat_id)
     elif message := update.get("message"):
         if str(message["chat"]["id"]) == chat_id:
-            is_list = message.get("text", "").strip().lower() == "/list"
-            send(format_applications(store.applications()) if is_list else HELP, token, chat_id)
+            _command(message.get("text", "").strip().lower(), store, token, chat_id)
+
+
+def _command(text: str, store: Store, token: str, chat_id: str) -> None:
+    if text == "/list":
+        send(format_applications(store.applications()), token, chat_id)
+    elif text == "/skills":
+        send("📊 אוסף נתונים, כמה שניות...", token, chat_id)
+        send(current_report(), token, chat_id)
+    elif text == "/scan":
+        free = acquire(SCAN_PORT)
+        if free is None:
+            send("סריקה כבר רצה, התוצאות בדרך.", token, chat_id)
+            return
+        free.close()  # The scan takes the lock itself.
+        send("🔎 מתחיל סריקה, עד דקה...", token, chat_id)
+        threading.Thread(target=_scan, args=(token, chat_id), daemon=True).start()
+    else:
+        send(HELP, token, chat_id)
+
+
+def _scan(token: str, chat_id: str) -> None:
+    """Run the scan as its own process, so buttons keep working meanwhile."""
+    with open(ROOT / "agent.log", "a", encoding="utf-8") as log:
+        code = subprocess.run([sys.executable, "-m", "jobagent.main"], cwd=ROOT, stdout=log, stderr=log,
+                              env={**os.environ, "PYTHONIOENCODING": "utf-8"}).returncode
+    if code:
+        try:
+            send("⚠️ הסריקה לא הסתיימה כרגיל. הפרטים ב-agent.log", token, chat_id)
+        except TelegramError as e:
+            logging.warning("%s", e)
 
 
 def _press(query: dict, store: Store, token: str, chat_id: str) -> None:
@@ -45,6 +80,10 @@ def _press(query: dict, store: Store, token: str, chat_id: str) -> None:
 
 
 def listen(store: Store, token: str, chat_id: str) -> None:
+    try:  # The menu next to the text box.
+        call(token, "setMyCommands", commands=[{"command": c, "description": d} for c, d in COMMANDS.items()])
+    except TelegramError as e:
+        logging.warning("%s", e)
     offset = 0
     while True:
         try:
@@ -70,8 +109,13 @@ def install() -> None:
     python = windowless if windowless.exists() else Path(sys.executable)
     script = Path(os.environ["APPDATA"], r"Microsoft\Windows\Start Menu\Programs\Startup\job-agent-bot.bat")
     script.write_text(startup_script(ROOT, python), encoding="utf-8")
+    stop_old()
     os.startfile(script)
     print(f"Installed: {script}\nThe bot is starting. Send it /list in Telegram.")
+
+
+def stop_old() -> None:
+    subprocess.run(["powershell", "-NoProfile", "-Command", STOP_OLD], check=True)
 
 
 def startup_script(root: Path, python: Path) -> str:
@@ -85,10 +129,8 @@ def main() -> None:
         return install()
     logging.basicConfig(filename=ROOT / "bot.log", level=logging.INFO, encoding="utf-8",
                         format="%(asctime)s %(levelname)s %(message)s")
-    lock = socket.socket()
-    try:
-        lock.bind(("127.0.0.1", LOCK_PORT))  # Only one listener may run at a time.
-    except OSError:
+    lock = acquire(BOT_PORT)
+    if lock is None:
         raise SystemExit("The bot is already running.")
     load_env()
     if not os.environ.get("TELEGRAM_CHAT_ID"):

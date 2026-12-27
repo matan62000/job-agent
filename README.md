@@ -1,15 +1,18 @@
 # Job Agent
 
+[![tests](https://github.com/matan62000/job-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/matan62000/job-agent/actions/workflows/tests.yml)
+
 A personal agent that looks for junior and student jobs in cybersecurity and software, and sends them to Telegram.
 
 - Reads **LinkedIn job alert emails** from Gmail with read-only access. It never logs in to or scrapes LinkedIn.
 - Reads **company job boards** through the public APIs of Greenhouse, Lever and Ashby.
 - Filters by field, level and location. When a title states no level, it looks for the years of experience in the description.
+- Suggests which resume to send, by the keywords in `config.toml`.
 - Sends each new job once, with buttons to track applications. It never applies on your behalf.
 
 ```
 Gmail alerts ----+
-                 +--> filter --> read description --> SQLite --> Telegram <--> buttons, /list
+                 +--> filter --> read description --> SQLite --> Telegram <--> buttons, commands
 Company boards --+
 ```
 
@@ -43,6 +46,14 @@ In "Testing" mode Google ends the approval after 7 days; the agent reports it in
 | `python -m pytest` | Run the tests, without network access |
 
 Run `jobagent.main` once a day with Task Scheduler or cron.
+
+In Telegram:
+
+| Command | What it does |
+|---|---|
+| `/scan` | Look for new jobs now |
+| `/list` | Show the jobs you applied to |
+| `/skills` | Show how often each skill appears in the job descriptions |
 
 ## Security
 

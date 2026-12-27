@@ -22,6 +22,53 @@ reject_keywords = ["senior", "lead", "manager", "principal", "chief", "ciso", "a
 locations = ["ashkelon", "ashdod", "yavne", "rehovot", "rishon", "holon", "bat yam", "tel aviv", "tel-aviv", "remote",
              "אשקלון", "אשדוד", "יבנה", "רחובות", "ראשון לציון", "חולון", "בת ים", "תל אביב", "מרחוק"]
 
+[cv]
+# Which resume to suggest. The most keywords in the title wins; the description breaks a tie.
+"SOC" = ["soc", "analyst", "monitoring", "detection", "incident response", "siem", "mdr", "threat hunting", "אנליסט"]
+"PT" = ["penetration", "pentest", "pentester", "red team", "offensive", "research", "researcher", "vulnerability",
+        "malware", "reverse engineer", "reverse engineering", "חוקר", "חדירות"]
+"פיתוח" = ["developer", "software", "programmer", "python", "c++", "backend", "back-end", "full stack", "full-stack",
+         "מפתח", "מתכנת", "תוכנה", "תכנות"]
+
+[skills]
+# Counted by /skills. Upper and lower case matter.
+"Python" = ["Python"]
+"C++" = ["C++"]
+"C#" = ["C#"]
+"Java" = ["Java"]
+"JavaScript / TypeScript" = ["JavaScript", "Javascript", "TypeScript", "Typescript"]
+"Go" = ["Golang", "GoLang", "Go,", "Go)", "Go/", "/Go"]
+"Rust" = ["Rust"]
+"Bash" = ["Bash", "bash"]
+"PowerShell" = ["PowerShell", "Powershell"]
+"SQL" = ["SQL"]
+"React" = ["React", "ReactJS"]
+"Node.js" = ["Node.js", "NodeJS", "Node"]
+"Linux" = ["Linux"]
+"Active Directory" = ["Active Directory"]
+"Networking" = ["TCP/IP", "networking", "Networking", "network protocols"]
+"AWS" = ["AWS"]
+"Azure" = ["Azure"]
+"GCP" = ["GCP", "Google Cloud"]
+"Docker" = ["Docker"]
+"Kubernetes" = ["Kubernetes", "K8s", "k8s"]
+"Terraform" = ["Terraform"]
+"CI/CD" = ["CI/CD"]
+"SIEM" = ["SIEM"]
+"Splunk" = ["Splunk"]
+"Microsoft Sentinel" = ["Microsoft Sentinel", "Azure Sentinel"]
+"EDR / XDR" = ["EDR", "XDR"]
+"SOAR" = ["SOAR"]
+"MITRE ATT&CK" = ["MITRE", "ATT&CK"]
+"Incident response" = ["incident response", "Incident response", "Incident Response"]
+"Threat hunting" = ["threat hunting", "Threat hunting", "Threat Hunting"]
+"Penetration testing" = ["penetration testing", "Penetration testing", "Penetration Testing"]
+"OWASP" = ["OWASP"]
+"Burp Suite" = ["Burp", "Burp Suite"]
+"Wireshark" = ["Wireshark"]
+"Reverse engineering" = ["reverse engineering", "Reverse engineering", "Reverse Engineering", "IDA", "Ghidra"]
+"LLM / AI agents" = ["LLM", "LLMs", "AI agents", "agentic", "Agentic"]
+
 [companies]
 # name = "system/board". Systems: greenhouse, lever, ashby. Checked in December 2026.
 "SafeBreach" = "greenhouse/safebreach"
