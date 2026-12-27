@@ -44,6 +44,7 @@ RULES = tomllib.loads(CONFIG.read_text(encoding="utf-8"))["filters"]
     ("Security Student", "Israel, Tel Aviv", Verdict.MATCH),
     ("Security Student", "Israel, Haifa", Verdict.REJECT),
     ("Software Architect, Security", "Tel Aviv", Verdict.REJECT),
+    ("Cyber Startup Business Development Student", "Tel Aviv", Verdict.REJECT),
     ("Senior SOC Analyst", "Tel Aviv, Israel", Verdict.REJECT),
     ("Cyber Security Student", "Haifa, Israel", Verdict.REJECT),
     ("Marketing Student", "Tel Aviv, Israel", Verdict.REJECT),

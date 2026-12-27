@@ -3,10 +3,10 @@ query = "from:jobalerts-noreply@linkedin.com newer_than:7d"
 
 [filters]
 # Matched against title / location. Edit freely.
-role_keywords = ["cyber", "cybersecurity", "security", "malware", "vulnerability", "threat", "soc", "penetration", "pentest", "red team", "סייבר", "אבטחת מידע"]
+role_keywords = ["cyber", "secops", "cyops", "cybersecurity", "security", "malware", "vulnerability", "threat", "soc", "penetration", "pentest", "red team", "סייבר", "אבטחת מידע"]
 # Software jobs. If the level stays unknown, only titles with a preferred_dev keyword are shown.
 # "assembly" is only in preferred_dev, because alone it usually means factory work.
-dev_keywords = ["python", "c++", "cpp", "low-level", "low level", "reverse engineer", "reverse engineering", "developer", "software engineer", "software engineering", "software development", "programmer",
+dev_keywords = ["python", "software", "r&d student", "c++", "cpp", "low-level", "low level", "reverse engineer", "reverse engineering", "developer", "software engineer", "software engineering", "software development", "programmer",
                 "backend", "back-end", "back end", "full stack", "full-stack", "fullstack",
                 "פייתון", "מפתח", "מתכנת", "תוכנה", "תכנות", "אסמבלי"]
 preferred_dev = ["python", "פייתון", "c++", "cpp", "assembly", "אסמבלי", "low-level", "low level",
@@ -17,7 +17,7 @@ max_years = 2
 student_keywords = ["student", "intern", "internship", "סטודנט", "מתמחה"]
 junior_keywords = ["junior", "jr", "entry level", "entry-level", "ג'וניור", "ג׳וניור", "ללא ניסיון"]
 part_time_keywords = ["part-time", "part time", "משרה חלקית"]
-reject_keywords = ["senior", "lead", "manager", "principal", "chief", "ciso", "architect", "director", "head of", "mid-level", "בכיר", "ראש צוות"]
+reject_keywords = ["senior", "lead", "manager", "principal", "chief", "ciso", "architect", "director", "business development", "sales", "account", "head of", "mid-level", "בכיר", "ראש צוות"]
 # Accepted towns.
 locations = ["ashkelon", "ashdod", "yavne", "rehovot", "rishon", "holon", "bat yam", "tel aviv", "tel-aviv", "remote",
              "אשקלון", "אשדוד", "יבנה", "רחובות", "ראשון לציון", "חולון", "בת ים", "תל אביב", "מרחוק"]
@@ -70,7 +70,7 @@ locations = ["ashkelon", "ashdod", "yavne", "rehovot", "rishon", "holon", "bat y
 "LLM / AI agents" = ["LLM", "LLMs", "AI agents", "agentic", "Agentic"]
 
 [companies]
-# name = "system/board". Systems: greenhouse, lever, ashby. Checked in December 2026.
+# name = "system/board". Systems: greenhouse, lever, ashby, comeet, elbit. Checked in December 2026.
 "SafeBreach" = "greenhouse/safebreach"
 "Cymulate" = "greenhouse/cymulate"
 "SentinelOne" = "greenhouse/sentinellabs"
@@ -115,3 +115,35 @@ locations = ["ashkelon", "ashdod", "yavne", "rehovot", "rishon", "holon", "bat y
 "HoneyBook" = "ashby/honeybook"
 "HUMAN Security" = "ashby/human"
 "Irregular" = "ashby/irregular"
+"Dream" = "comeet/dreamgroup/99.002"
+"Mitiga" = "comeet/mitiga/26.00B"
+"Sentra" = "comeet/sentra/87.00B"
+"Paragon" = "comeet/paragon/76.006"
+"Noma Security" = "comeet/noma_security/3A.005"
+"Vega" = "comeet/vega/C9.009"
+"Kayhut" = "comeet/Kayhut/F0.00B"
+"Pentera" = "comeet/pentera/C5.00D"
+"Morphisec" = "comeet/morphisec/65.00C"
+"Surecomp" = "comeet/Surecomp/24.00E"
+"Deloitte" = "comeet/deloitte/F7.00B"
+"Guardio" = "comeet/guardio/57.000"
+"Claroty" = "comeet/claroty/f2.004"
+"CommIT" = "comeet/comm-it/76.008"
+"Xsight Labs" = "comeet/xsightlabs/46.00C"
+"Team8" = "comeet/team8/61.003"
+"Cymotive" = "comeet/cymotive/F1.008"
+"Cynet" = "comeet/cynet/33.00D"
+"BlinkOps" = "comeet/blinkops/C7.004"
+"Kela Technologies" = "comeet/kelatechnologies/2A.007"
+"Frame Security" = "comeet/framesecurity/FA.002"
+"Cross River" = "comeet/crossriver/C7.00F"
+"Quantum Machines" = "comeet/quantummachines/D6.000"
+"Port" = "comeet/port/59.004"
+"ONE ZERO" = "comeet/onezerobank/36.00A"
+"Rapyd" = "comeet/rapyd/73.00E"
+"MazeBolt" = "comeet/mazebolt/A7.00C"
+"KPMG Israel" = "comeet/somekhchaikin/F3.007"
+"Citadel" = "comeet/citadel/33.003"
+"SolarEdge" = "comeet/SolarEdge/71.00A"
+"Upstream Security" = "comeet/upstream/E4.003"
+"Elbit Systems" = "elbit/jobs.json"

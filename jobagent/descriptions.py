@@ -2,9 +2,10 @@
 import re
 from functools import lru_cache
 
-from .boards import SYSTEMS, fetch_board
+from .boards import fetch_board
 from .models import Job
 
+GUESSABLE = ("greenhouse", "lever", "ashby")  # Comeet addresses include a code.
 SUFFIX = re.compile(r"\b(?:ltd|inc|group|israel)\b\.?", re.I)
 
 
@@ -18,7 +19,7 @@ def slugs(company: str) -> list[str]:
 @lru_cache(maxsize=None)
 def _board_jobs(company: str) -> tuple[Job, ...]:
     for slug in slugs(company):
-        for system in SYSTEMS:
+        for system in GUESSABLE:
             if found := fetch_board(system, slug, company):
                 return tuple(found)
     return ()

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 import requests
 
@@ -22,6 +24,7 @@ REPLIES = {
 class Reply:
     def __init__(self, data):
         self.ok, self.data = data is not None, data
+        self.text = data if isinstance(data, str) else ""
 
     def json(self):
         return self.data
@@ -44,6 +47,32 @@ def test_board_and_description(monkeypatch, system):
     assert decision.verdict is Verdict.REJECT and "5" in decision.reason
 
 
+def test_comeet(monkeypatch):
+    position = {"uid": "2E.57C", "name": "SOC Analyst", "location": {"country": "IL", "city": "Tel Aviv"},
+                "url_comeet_hosted_page": "u", "employment_type": "Part-time", "experience_level": "Entry-level",
+                "custom_fields": {"details": [{"name": "Requirements", "value": "<p>Splunk</p>"}]}}
+    abroad = {**position, "uid": "1", "location": {"country": "US", "city": "Boston"}}
+    remote = {**position, "uid": "2", "location": {"country": "IL", "city": None}, "workplace_type": "Remote",
+              "experience_level": "Senior", "custom_fields": None}
+    page = f"<script>COMPANY_POSITIONS_DATA = {json.dumps([position, abroad, remote])}; other = 1;</script>"
+    monkeypatch.setattr(requests, "get", lambda url, **_: Reply(page))
+    local, remote = boards.fetch_board("comeet", "demo/1A.001", "Demo")
+    assert (local.id, local.location, local.employment) == ("comeet-2E_57C", "Tel Aviv, Israel", "Part-time")
+    assert "Splunk" in local.description and remote.location == "Israel (Remote)"
+    assert decide(local, RULES, descriptions.find_description).verdict is Verdict.MAYBE
+    assert decide(remote, RULES, descriptions.find_description).verdict is Verdict.REJECT
+
+
+def test_elbit(monkeypatch):
+    data = [{"jobId": i, "jobTitle": title, "area": area, "description": "&lt;p&gt;text&lt;/p&gt;"}
+            for i, title, area in [(1, "R&D Student", "Center"), (2, "Software Student", "North"),
+                                   (3, "סטודנט.ית הגנת הסייבר", None)]]
+    monkeypatch.setattr(requests, "get", lambda url, **_: Reply(data))
+    jobs = boards.fetch_board("elbit", "jobs.json", "Elbit")
+    assert jobs[0].url.endswith("/job/?jid=1")
+    assert [decide(job, RULES, None).verdict for job in jobs] == [Verdict.MAYBE, Verdict.REJECT, Verdict.MAYBE]
+
+
 def test_broken_boards_are_reported(monkeypatch):
     def get(url, **_):
         if "down" in url:
@@ -51,8 +80,8 @@ def test_broken_boards_are_reported(monkeypatch):
         return Reply(REPLIES["lever"] if "good" in url else {"unexpected": 1})
 
     monkeypatch.setattr(requests, "get", get)
-    jobs, failed = boards.fetch_companies({"A": "lever/good", "B": "lever/down", "C": "ashby/odd"})
-    assert [job.company for job in jobs] == ["A"] and failed == ["B", "C"]
+    jobs, failed = boards.fetch_companies({"A": "lever/good", "B": "lever/down", "C": "ashby/odd", "D": "comeet/odd"})
+    assert [job.company for job in jobs] == ["A"] and failed == ["B", "C", "D"]
     assert decide(Job("1", TITLE, "Down", "Tel Aviv"), RULES, descriptions.find_description).verdict is Verdict.UNKNOWN
 
 

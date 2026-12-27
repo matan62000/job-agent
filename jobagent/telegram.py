@@ -38,7 +38,7 @@ def link(job: Job) -> str:
 
 
 def format_job(job: Job, decision: Decision, cv: str = "") -> str:
-    details = " · ".join(escape(x[:200]) for x in (job.company, job.location) if x)
+    details = " · ".join(escape(x[:200]) for x in (job.company, job.location, job.employment) if x)
     return (f"{decision.verdict.value} {link(job)}\n{details}\n<i>{escape(decision.reason[:300])}</i>"
             + (f"\n📄 קורות חיים: {escape(cv)}" if cv else ""))
 

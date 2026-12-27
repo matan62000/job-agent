@@ -17,6 +17,7 @@ class Job:
     location: str = ""
     link: str = ""  # Empty for LinkedIn jobs.
     description: str = field(default="", compare=False, repr=False)
+    employment: str = field(default="", compare=False)  # "Full Time Employee", if the site says so.
 
     @property
     def url(self) -> str:

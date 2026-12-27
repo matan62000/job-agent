@@ -5,7 +5,8 @@
 A personal agent that looks for junior and student jobs in cybersecurity and software, and sends them to Telegram.
 
 - Reads **LinkedIn job alert emails** from Gmail with read-only access. It never logs in to or scrapes LinkedIn.
-- Reads **company job boards** through the public APIs of Greenhouse, Lever and Ashby.
+- Reads **company job boards** that are published as structured data: Greenhouse, Lever, Ashby, Comeet
+  and Elbit's career site. Sites that block automated access are left alone.
 - Filters by field, level and location. When a title states no level, it looks for the years of experience in the description.
 - Suggests which resume to send, by the keywords in `config.toml`.
 - Sends each new job once, with buttons to track applications. It never applies on your behalf.

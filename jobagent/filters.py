@@ -4,7 +4,8 @@ import re
 from .models import Decision, Job, Verdict
 
 # Too broad to judge the commute, so ask instead of rejecting.
-BROAD_PLACES = {"", "israel", "ישראל", "center district", "south district"}
+BROAD_PLACES = {"", "israel", "ישראל", "center district", "south district",
+                "center", "shfela", "south"}
 
 
 def find_keyword(text: str, keywords: list[str]) -> str | None:
@@ -66,7 +67,7 @@ def classify(job: Job, rules: dict) -> Decision:
     to_check = []
     if not good_place:
         to_check.append("מיקום")
-    if not student and not find_keyword(job.title, rules["part_time_keywords"]):
+    if not student and not find_keyword(f"{job.title} {job.employment}", rules["part_time_keywords"]):
         to_check.append("היקף משרה")
     if to_check:
         return Decision(Verdict.MAYBE, "לברר: " + ", ".join(to_check))

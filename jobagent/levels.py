@@ -17,6 +17,12 @@ ENTRY = re.compile(
     r"|recent graduate|new grad|junior (?:position|role)|ללא ניסיון|לא נדרש ניסיון", re.I)
 
 
+# Comeet boards state the level separately; see boards.py.
+STATED = re.compile(r"^Experience level: (.*)")
+STATED_ENTRY = re.compile(r"junior|entry|student|intern\b|ג'וניור|סטודנט|מתמחה", re.I)
+STATED_SENIOR = re.compile(r"senior|manage|director|lead|expert|principal|סניור|בכיר|מנהל|מנג", re.I)
+
+
 def required_years(text: str) -> int | None:
     """Return the highest number of years required, ignoring optional lines."""
     text = re.sub(r"\b(" + "|".join(WORDS) + r")\b(?=\s*(?:\(\d+\)\s*)?\+?\s*(?:years?|yrs?))",
@@ -39,11 +45,15 @@ def assess(description: str | None, max_years: int) -> Decision:
         return Decision(Verdict.UNKNOWN, "רמה לא צוינה ולא נמצא תיאור")
     if len(PHYSICAL.findall(description)) > 1:
         return Decision(Verdict.REJECT, "לפי התיאור זו אבטחה פיזית ולא סייבר")
+    stated = STATED.match(description)
+    level = stated[1] if stated else ""
+    if STATED_SENIOR.search(level) and not STATED_ENTRY.search(level):
+        return Decision(Verdict.REJECT, f"הרמה שצוינה: {level}")
     years = required_years(description)
     if years is not None and years > max_years:
         return Decision(Verdict.REJECT, f"לפי התיאור נדרשות {years} שנות ניסיון")
     if years is not None:
         return Decision(Verdict.MAYBE, f"לפי התיאור נדרש ניסיון של {years} שנים. לברר: היקף משרה")
-    if ENTRY.search(description):
+    if ENTRY.search(description) or STATED_ENTRY.search(level):
         return Decision(Verdict.MAYBE, "לפי התיאור מתאים למתחילים. לברר: היקף משרה")
     return Decision(Verdict.UNKNOWN, "נמצא תיאור, אבל בלי דרישת ניסיון ברורה")
