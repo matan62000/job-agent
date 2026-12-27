@@ -51,3 +51,7 @@ Run `jobagent.main` once a day with Task Scheduler or cron.
 - LinkedIn links are rebuilt from the numeric job ID, so a spoofed email cannot insert its own link.
 
 Built with AI assistance.
+
+## Copyright
+
+© 2026 Matan Buhbut. All rights reserved.
